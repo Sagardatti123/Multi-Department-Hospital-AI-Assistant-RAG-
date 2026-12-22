@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABC Hospital Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<header>
+  <div class="logo"><span>✚</span> ABC Hospital</div>
+  <a class="sos" href="tel:+914045678900">🚑 Emergency +91-40-4567-8900</a>
+</header>
+
+<main>
+  <aside>
+    <h1>Ask us anything, any hour.</h1>
+    <p>Choose a department and type your question.</p>
+    <div class="orbit" aria-hidden="true">
+      <div class="doctor">👩‍⚕️</div>
+      <div class="ring">
+        <b style="--a:0deg">✚</b><b style="--a:60deg">₹</b><b style="--a:120deg">❤️</b>
+        <b style="--a:180deg">🧠</b><b style="--a:240deg">🛡️</b><b style="--a:300deg">🩺</b>
+      </div>
+    </div>
+  </aside>
+
+  <section class="console">
+    <form method="post" id="ask">
+      <fieldset>
+        <legend>Department</legend>
+        {% for name, icon in [('Reception','🛎️'), ('Billing','₹'), ('Insurance','🛡️'), ('Cardiology','❤️'),
+                              ('Neurology','🧠'), ('Pharmacy','✚'), ('Emergency','🚨')] %}
+        <label class="tile {{ name|lower }}">
+          <input type="radio" name="department" value="{{ name }}" {% if department == name %}checked{% endif %}>
+          <span><em>{{ icon }}</em>{{ name }}</span>
+        </label>
+        {% endfor %}
+      </fieldset>
+
+      <label for="question">Your question</label>
+      <textarea id="question" name="question" rows="3" required
+        placeholder="For example: What are the visiting hours?">{{ question }}</textarea>
+
+      <div class="chips">
+        <button type="button" data-d="Reception">What are the visiting hours?</button>
+        <button type="button" data-d="Billing">Which payment methods do you accept?</button>
+        <button type="button" data-d="Pharmacy">Is home delivery of medicines available?</button>
+      </div>
+
+      <button class="send" id="send">Ask the assistant</button>
+    </form>
+
+    {% if answer %}
+    <div class="answer" role="status">
+      <div class="avatar">🩺</div>
+      <div>
+        <h2>{{ department }} desk</h2>
+        <p>{{ answer }}</p>
+      </div>
+    </div>
+    {% endif %}
+
+    <p class="note">AI answers can be wrong. For urgent symptoms, call the emergency number.</p>
+  </section>
+</main>
+
+<script>
+  const box = document.getElementById('question');
+  document.querySelectorAll('.chips button').forEach(chip => {
+    chip.onclick = () => {
+      box.value = chip.textContent;
+      document.querySelector(`input[value="${chip.dataset.d}"]`).checked = true;
+      box.focus();
+    };
+  });
+  document.getElementById('ask').onsubmit = () => {
+    const send = document.getElementById('send');
+    send.disabled = true;
+    send.textContent = 'Finding your answer…';
+  };
+</script>
+</body>
+</html>
